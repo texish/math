@@ -1,9 +1,15 @@
 # math
 
-`math` sets theorems, proofs and truth tables. Formulas need no package. It goes with any document; `center` in the examples is of [`document`](document.md#alignment).
+`math` sets theorems, proofs and truth tables. Formulas need no package. It goes with any document; `center` in the examples is of [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md#alignment).
 
 ```text
 \use{math}
+```
+
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add math
 ```
 
 ## A small example
@@ -38,7 +44,7 @@ the four cases of p and q.
 \end{theorem}
 ```
 
-`theorem`, `lemma`, `corollary`, `definition` and `remark` are ready. They are numbered together, 1, 2, 3, and in a [`book`](book.md) within each chapter. The **note** is a name, or whose
+`theorem`, `lemma`, `corollary`, `definition` and `remark` are ready. They are numbered together, 1, 2, 3, and in a [`book`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/book.md) within each chapter. The **note** is a name, or whose
 theorem it is, and is printed in parentheses.
 
 `\label` in a theorem names it: `\ref` prints the number, `\autoref` the word and the number, `\nameref` the note.
@@ -133,7 +139,7 @@ The table stands in a line, as a `tabular` does, so `center`, `\centering` and `
 
 ## Settings and styles
 
-[Styling](../../styling.md) explains the names.
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names.
 
 | Name | What it is | Default |
 |---|---|---|

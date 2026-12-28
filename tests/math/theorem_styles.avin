@@ -1,8 +1,10 @@
-module tests.packages.text
+module math
 
 // How theorems and proofs look: each setting, style and layout alone, with the rest left as it was.
-import tests.engine.{assertNear, texts}
-import tests.typeset.{Run, picturesIn}
+import texish.testing.{
+  assertHas, assertNear, ChosenFonts, closed, linesWithin, once, picturesIn, Run, runWith, settled,
+  sheetTexts, stopped, styleOf, texts
+}
 
 private val theoremKinds = raw"""
   \newtheorem{theorem}{Theorem}

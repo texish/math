@@ -1,9 +1,11 @@
-module tests.packages.text
+module math
 
 // The `math` package: what a label in a theorem names, the three styles, numbers within a section, the space
 // around a theorem, the end of a proof, and what a package that builds on it can read.
-import tests.engine.{assertNear, texts}
-import tests.typeset.{Run, picturesIn}
+import texish.testing.{
+  assertHas, assertLacks, assertNear, ChosenFonts, closed, drawnText, linesWithin, once, picturesIn,
+  Run, stopped, styleOf, texts
+}
 
 private theorems(body: string, format: string = "document") -> Run =
   once(

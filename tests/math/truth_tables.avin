@@ -1,7 +1,8 @@
-module tests.packages.text
+module math
 
 // `\truthtable` of the package `math`: the rows and their order, the signs and how closely they bind, and what is said of a
 // formula that is none.
+import texish.testing.{assertHas, ChosenFonts, closed, drawnText, once, stopped}
 
 private table(source: string) -> string =
   val run = once("\\use{document}\\use{math}" + source, fonts = ChosenFonts())

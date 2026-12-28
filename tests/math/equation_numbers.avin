@@ -1,8 +1,7 @@
-module tests.packages.text
+module math
 
 // How the packages number equations, what `\autoref` calls them, and where a proof that ends in one has its box.
-import tests.layout.assertNear
-import tests.typeset.Run
+import texish.testing.{assertNear, ChosenFonts, once, Run, settled, sheetTexts, unfinished}
 
 private numbered(body: string, format: string = "document") -> Run =
   once(s"\\set raggedbottom {1}\n\\use{$format}\n\\use{math}\n$body\n", fonts = ChosenFonts())
