@@ -44,7 +44,7 @@ the four cases of p and q.
 \end{theorem}
 ```
 
-`theorem`, `lemma`, `corollary`, `definition` and `remark` are ready. They are numbered together, 1, 2, 3, and in a [`book`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/book.md) within each chapter. The **note** is a name, or whose
+`theorem`, `lemma`, `corollary`, `definition` and `remark` are ready. They are numbered together, 1, 2, 3, and in a [`book`](https://github.com/texish/book/blob/v1.0.0/README.md) within each chapter. The **note** is a name, or whose
 theorem it is, and is printed in parentheses.
 
 `\label` in a theorem names it: `\ref` prints the number, `\autoref` the word and the number, `\nameref` the note.
