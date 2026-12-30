@@ -530,7 +530,7 @@
 // The table as it is written, with more space between the names and the formulas.
 \newcommand{\truthSource}[gap]{
   \truthCommand{begin}{tabular}
-  \chr{123}\repeat{c}{k}@\chr{123}\truthWord{hskip}\gap\chr{125}\repeat{c}{size(formulas)}\chr{125}
+  \chr{123}\repeat{c}{k}@\chr{123}\chr{92}hspace\chr{123}\gap\chr{125}\chr{125}\repeat{c}{size(formulas)}\chr{125}
   \truthWord{toprule}\rows\truthWord{bottomrule}
   \truthCommand{end}{tabular}}
 
