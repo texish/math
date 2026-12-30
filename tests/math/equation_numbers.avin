@@ -4,12 +4,12 @@ module math
 import texish.testing.{assertNear, ChosenFonts, once, Run, settled, sheetTexts, unfinished}
 
 private numbered(body: string, format: string = "document") -> Run =
-  once(s"\\set raggedbottom {1}\n\\use{$format}\n\\use{math}\n$body\n", fonts = ChosenFonts())
+  once(s"\\raggedbottom\n\\usepackage{$format}\n\\usepackage{math}\n$body\n", fonts = ChosenFonts())
 
 // What a label placed in an equation would name: its kind and its number.
 private named(run: Run) -> Vector[string] = run.messages
 
-private val told = raw"\message{\currentlabeltype/\currentlabel}"
+private val told = raw"\typeout{\currentlabeltype/\currentlabel}"
 
 private equation(number: string = "") -> string =
   raw"\begin{equation}a=b " + number + told + raw"\end{equation}"
@@ -27,7 +27,7 @@ kindOfAnEquation()
   )
   assertEq(named(numbered(equation(raw"\tag{A}"))), ["Equation/A"])
   assertEq(named(numbered(raw"$$$$a=b\tag{B}" + told + "$$")), ["Equation/B"])
-  assertEq(named(numbered(raw"\def equationname {Formel}" + equation())), ["Formel/1"])
+  assertEq(named(numbered(raw"\renewcommand{\equationname}{Formel}" + equation())), ["Formel/1"])
 
 @test("equations are numbered through a document, and within the section where that is asked for")
 withinASection()
@@ -57,7 +57,9 @@ withinAChapter()
 )
 proofEndsInADisplay()
   height(body: string) -> real =
-    unfinished(s"\\use{document}\\use{math}\\begin{proof}Words. $body\\end{proof}").items
+    unfinished(
+      s"\\usepackage{document}\\usepackage{math}\\begin{proof}Words. $body\\end{proof}"
+    ).items
       .map(_.height)
       .sum
   val none = raw"\global\set theoremProofEnded {1}"
@@ -70,7 +72,7 @@ proofEndsInADisplay()
 formulaForANumber()
   val tagged = raw"\begin{equation}a=b\tag{$$\ast$$}\label{x}\end{equation}"
   for refer in [raw"\ref{x}", raw"\eqref{x}", raw"\autoref{x}"]
-    val words = sheetTexts(settled(raw"\use{document}" + tagged + refer))
+    val words = sheetTexts(settled(raw"\usepackage{document}" + tagged + refer))
     assertEq(words.filter(_ contains '$'), [])
 
 private grouped(body: string) -> string = raw"\begin{subequations}" + body + raw"\end{subequations}"
@@ -103,7 +105,7 @@ subequationsNested()
 
 @test("a document may print the numbers of subequations in its own way")
 subequationsPrinted()
-  val roman = raw"\def theequation {\theparentequation-\roman{\value{equation}}}"
+  val roman = raw"\renewcommand{\theequation}{\theparentequation-\roman{equation}}"
   assertEq(
     named(numbered(grouped(roman + equation() + equation()) + equation())),
     ["Equation/1-i", "Equation/1-ii", "Equation/2"],
@@ -141,9 +143,9 @@ oneMacroForEach()
   val lists = raw"\listentries{contents}\listentries{figurelist}\listentries{tablelist}"
   for package in ["document", "book"]
     for (name, body) in kinds.filter(kind -> package == "book" or kind.0 != "chapter")
-      val own = s"\\def the$name {<\\Roman{\\value{$name}}>}"
+      val own = s"\\renewcommand{\\the$name}{<\\Roman{$name}>}"
       val opening = if package == "book" and name != "chapter" then raw"\chapter{Zero}" else ""
-      val source = s"\\use{$package}\n$own$opening$body\n\nsee \\ref{k}.\n\n$lists\n"
+      val source = s"\\usepackage{$package}\n$own$opening$body\n\nsee \\ref{k}.\n\n$lists\n"
       val text = sheetTexts(settled(source)).mkString("")
       // the heading or the caption, the reference, and but for an equation the list
       val wanted = if name == "equation" then 2 else 3
@@ -151,10 +153,10 @@ oneMacroForEach()
 
 @test("a level builds on the one above it, and a figure on what it is counted within")
 numbersWithin()
-  val own = raw"\def thesection {(\Roman{\value{section}})}"
+  val own = raw"\renewcommand{\thesection}{(\Roman{section})}"
   val body = raw"\section{S}\subsection{T}\label{t}\begin{figure}[h]\caption{F}\label{f}\end{figure}\ref{t}/\ref{f}"
   seen(package: string, setup: string) -> string =
-    sheetTexts(settled(s"\\use{$package}\n$setup$body\n")).mkString("")
+    sheetTexts(settled(s"\\usepackage{$package}\n$setup$body\n")).mkString("")
   assert(seen("document", own) contains "(I).1/1")
   assert(seen("document", own + raw"\counterwithin{figure}{section}") contains "(I).1/(I).1")
   assert(seen("book", raw"\chapter{C}" + own) contains "(I).1/1.1")
@@ -165,13 +167,13 @@ numbersWithin()
 @test("the counters of a document are there from the start")
 countersFromTheStart()
   assertEq(
-    named(numbered(raw"\message{\theequation}\message{\value{figure}\value{table}\value{listing}}"
+    named(numbered(raw"\typeout{\theequation}\typeout{\value{figure}\value{table}\value{listing}}"
       + equation())),
     ["0", "000", "Equation/1"],
   )
   assertEq(
-    named(numbered(raw"\counterwithin{equation}{section}\section{One}\message{\theequation}"
+    named(numbered(raw"\counterwithin{equation}{section}\section{One}\typeout{\theequation}"
       + equation())),
     ["1.0", "Equation/1.1"],
   )
-  assertEq(named(numbered(raw"\message{\theequation}", "book")), ["0"])
+  assertEq(named(numbered(raw"\typeout{\theequation}", "book")), ["0"])

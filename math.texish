@@ -1,6 +1,6 @@
 // math — theorems, proofs and truth tables, beside the formulas, which need no package. A whole one:
 //
-//     \use{math}
+//     \usepackage{math}
 //
 //     \begin{theorem}[Euclid]\label{thm:euclid}
 //     There are infinitely many primes.
@@ -23,15 +23,19 @@
 //
 // \newtheorem makes other kinds, and makes one that is ready anew:
 //
-//     \newtheorem {conjecture}{Conjecture}                      numbered by itself, 1, 2, 3
-//     \newtheorem shares:theorem {proposition}{Proposition}     numbered together with the theorems
-//     \newtheorem within:section style:definition {example}{Example}      within each section, 3.1, 3.2
-//     \newtheorem* {claim}{Claim}                               without a number
+//     \newtheorem{conjecture}{Conjecture}               numbered by itself, 1, 2, 3
+//     \newtheorem{proposition}[theorem]{Proposition}    numbered together with the theorems
+//     \newtheorem{example}{Example}[section]            within each section, 3.1, 3.2
+//     \newtheorem*{claim}{Claim}                        without a number
 //
-//     shares:theorem     a kind of theorem, or a counter, whose numbers it has too
-//     within:section     the counter it begins again with, and whose number stands before its own
-//     style:remark       plain, a bold head over an italic text; definition, a bold head over an upright text; or remark,
-//                        an italic head over an upright text
+// What is in brackets before the heading is a kind of theorem, or a counter, whose numbers it has too, shares= by name. What is in
+// brackets after it, within=, is the counter that it begins again with, and whose number stands before its own.
+//
+// \theoremstyle{definition} before a \newtheorem chooses how the kinds look that are made after it, to the end of the group:
+//
+//     plain              a bold head over an italic text, as it is where nothing is said
+//     definition         a bold head over an upright text
+//     remark             an italic head over an upright text
 //
 // ---- Proofs ---------------------------------------------------------------------
 // A proof begins with the word Proof, or with what stands in its brackets, \begin{proof}[Proof of the lemma], and ends
@@ -45,29 +49,30 @@
 //
 //   theoremabove, theorembelow   the space above and below: 8pt plus 2pt minus 4pt, LaTeX's
 //                                \topsep and that of a list. Of two that meet the larger holds
-//   \theoremstyle                how the text is set: italic
+//   \theorembodystyle            how the text is set: italic
 //   \theoremheadstyle            how the head is set, over that: upright and bold
-//   \theoremopen name num note   how the head is arranged, "Theorem", "1.1" and the note, each empty
+//   \theoremopen{name}{num}{note}
+//                                how the head is arranged, "Theorem", "1.1" and the note, each empty
 //                                where there is none, and what parts it from the text. No page
 //                                ends below it, so it may be a line of its own:
-//                                \def theoremopen name num note {\leftline{\theoremheadstyle\name~\num}}
+//                                \renewcommand{\theoremopen}[name, num, note]{\leftline{\theoremheadstyle\name~\num}}
 //   \theoremclose                what is set at the end of the text, in its last line: nothing.
 //                                \hfill$\diamond$ puts a mark there, and \par first begins a new line
 //   proofabove, proofbelow       those of a theorem until they are set themselves
 //   \proofstyle                  how the text of a proof is set: upright
 //   \proofheadstyle              how its head is set: italic
-//   \proofopen note              how its head is arranged: the note if there is one, or else \proofname
+//   \proofopen{note}             how its head is arranged: the note if there is one, or else \proofname
 //   \proofclose                  what ends it: \qedsymbol, where the proof has not set that itself
 //   \qedsymbol                   the hollow square, as high as a capital
 //   \theoremname, \lemmaname, \corollaryname, \definitionname, \remarkname, \proofname
 //                                the words, for a document in another language
 //
-// \theoremstyle is run before anything is set, so it may change the other settings too. Over
-// it comes what style: says, and then the kind's own style if there is one:
+// \theorembodystyle is run before anything is set, so it may change the other settings too. Over
+// it comes what \theoremstyle chose for the kind, and then the kind's own style if there is one:
 //
-//     \def lemmastyle {\set theoremabove {12pt}\def theoremheadstyle {\upshape\scshape}}
+//     \newcommand{\lemmastyle}{\set theoremabove {12pt}\renewcommand{\theoremheadstyle}{\upshape\scshape}}
 //
-// (A kind called theorem has \theoremstyle, which they all have, and none of its own.)
+// (A kind called theorem has none of its own: \theoremstyle is the command that chooses. \theorembodystyle is for all.)
 //
 // For packages that hang off a theorem, as exercises does, each \begin records it globally: theoremkind is the
 // environment's name, theoremword its word, theoremnumber its number as it is printed ("8.2.3"), empty where it has
@@ -80,7 +85,7 @@
 // formula. Several formulas, parted by commas, have a column each. A formula with a name and = before it is headed by
 // that name:
 //
-//     \truthtable digits:on {Horn = (Cold and not Silenced) or Test}
+//     \truthtable[digits]{Horn = (Cold and not Silenced) or Test}
 //
 // The operators, each binding closer than those after it; p implies q implies r is p implies (q implies r):
 //
@@ -97,8 +102,7 @@
 // word implies prints ⇒ and the word iff prints ⇔. The others are printed ¬ ∧ ∨ ⊕, however they were typed. A = that is
 // no part of => or <=> is the one after the name of a column.
 //
-//
-//     digits:on     1 and 0 for true and false, and the rows counted up from 0 as engineers have them, in place of T and
+//     digits        1 and 0 for true and false, and the rows counted up from 0 as engineers have them, in place of T and
 //                   F with the true ones first
 //
 // It is a table as any other, and is centered by \centering or center.
@@ -107,60 +111,58 @@
 //   truthtablesep                        the space between the names and the formulas, more than that of other columns: 1em
 //   \truthtablestyle                     how the whole is set: as the text around it
 
-\use{currentlabel}
-\use{drawing}
+\usepackage{currentlabel}
+\usepackage{drawing}
 
 \set theoremabove {8pt plus 2pt minus 4pt}
 \set theorembelow {8pt plus 2pt minus 4pt}
-\def theoremstyle {\itshape}
-\def theoremheadstyle {\upshape\bfseries}
-\def theoremopen name num note {\noindent{\inplace\theoremheadstyle\name\if {given(num)}~\num\fi\theoremGiven{\note}{\space(\note)}{}.}\space}
-\def theoremclose {}
+\newcommand{\theorembodystyle}{\itshape}
+\newcommand{\theoremheadstyle}{\upshape\bfseries}
+\newcommand{\theoremopen}[name, num, note]{\noindent{\inplace\theoremheadstyle\name\if {given(num)}~\num\fi\theoremGiven{\note}{\space(\note)}{}.}\space}
+\newcommand{\theoremclose}{}
 
-\def proofabove {\theoremabove}
-\def proofbelow {\theorembelow}
-\def proofstyle {\upshape}
-\def proofheadstyle {\itshape}
-\def proofopen note {\noindent{\inplace\proofheadstyle\theoremGiven{\note}{\note}{\proofname}.}\space}
-\def proofclose {\if {not theoremProofEnded}\besidelast{\qedsymbol}{\addpenalty{10000}\qed}\fi}
+\newcommand{\proofabove}{\theoremabove}
+\newcommand{\proofbelow}{\theorembelow}
+\newcommand{\proofstyle}{\upshape}
+\newcommand{\proofheadstyle}{\itshape}
+\newcommand{\proofopen}[note]{\noindent{\inplace\proofheadstyle\theoremGiven{\note}{\note}{\proofname}.}\space}
+\newcommand{\proofclose}{\if {not theoremProofEnded}\besidelast{\qedsymbol}{\addpenalty{10000}\qed}\fi}
 
-\def theoremname {Theorem}
-\def lemmaname {Lemma}
-\def corollaryname {Corollary}
-\def definitionname {Definition}
-\def remarkname {Remark}
-\def proofname {Proof}
+\newcommand{\theoremname}{Theorem}
+\newcommand{\lemmaname}{Lemma}
+\newcommand{\corollaryname}{Corollary}
+\newcommand{\definitionname}{Definition}
+\newcommand{\remarkname}{Remark}
+\newcommand{\proofname}{Proof}
 
-\def truthtabletrue {T}
-\def truthtablefalse {F}
-\def truthtablesep {1em}
-\def truthtablestyle {}
+\newcommand{\truthtabletrue}{T}
+\newcommand{\truthtablefalse}{F}
+\newcommand{\truthtablesep}{1em}
+\newcommand{\truthtablestyle}{}
 
 // What there is to say of a mistake. The spaces of these lines are printed, so they come before \codesyntax.
 \set theoremListSep {, }
-\def theoremNoStyle style {\error{\textbackslash{}newtheorem: there is no style '\style' of theorems; there are plain, definition, remark}}
-\def theoremNoCounter within {\error{\textbackslash{}newtheorem: within: there is no counter '\within'}}
-\def theoremNoShared shares {\error{\textbackslash{}newtheorem: shares: there is no theorem or counter '\shares'; there are \join{\keys{\theoremCounters}}{\theoremListSep}}}
-\def theoremBoth shares within {\error{\textbackslash{}newtheorem: shares:\shares{} has the numbers of '\shares', so within:\within{} is said where that is made}}
-\def theoremNoNumbers {\error{\textbackslash{}newtheorem*: a theorem without a number takes no shares: and no within:}}
-\def theoremInBrackets option brackets {\error{\textbackslash{}newtheorem: \brackets{} is written as an option, before the braces: \textbackslash{}newtheorem \option:\slice{\brackets}{2}{\the{size(brackets) - 2}} \chr{123}…\chr{125}\chr{123}…\chr{125}}}
+\newcommand{\theoremNoStyle}[style]{\error{\textbackslash{}theoremstyle: there is no style '\style' of theorems; there are plain, definition, remark}}
+\newcommand{\theoremNoCounter}[within]{\error{\textbackslash{}newtheorem: there is no counter '\within'}}
+\newcommand{\theoremNoShared}[shares]{\error{\textbackslash{}newtheorem: there is no theorem or counter '\shares'; there are \join{\keys{\theoremCounters}}{\theoremListSep}}}
+\newcommand{\theoremBoth}[shares, within]{\error{\textbackslash{}newtheorem: with [\shares] it has the numbers of '\shares', so [\within] is said where that is made}}
+\newcommand{\theoremNoNumbers}{\error{\textbackslash{}newtheorem*: a theorem without a number takes no counter in brackets}}
 
-\def truthNoSign at= sign {\truthFail{at}{'\sign' is no sign of logic; there are not (not \chr{126} ! ¬ \textbackslash{}lnot \textbackslash{}neg), and (and \& \&\& ∧ \textbackslash{}land \textbackslash{}wedge), or (or | || ∨ \textbackslash{}lor \textbackslash{}vee), xor (xor ⊕ \textbackslash{}oplus), implies (implies -> → \textbackslash{}to \textbackslash{}rightarrow => ⇒ \textbackslash{}Rightarrow ⟹ \textbackslash{}implies ⊃ \textbackslash{}supset), iff (iff <-> ↔ \textbackslash{}leftrightarrow <=> ⇔ \textbackslash{}Leftrightarrow ⟺ \textbackslash{}iff ≡ \textbackslash{}equiv), true (true ⊤ \textbackslash{}top), false (false ⊥ \textbackslash{}bot), and parentheses}}
-\def truthNoOperand at= after {\truthFail{at}{a name or a parenthesis is missing after '\after'}}
-\def truthNothing at= {\truthFail{at}{there is no formula here}}
-\def truthNoOperator at= word before {\truthFail{at}{and, or or another sign is missing between '\before' and '\word'}}
-\def truthNotShut at= {\truthFail{at}{this parenthesis is not closed}}
-\def truthNotOpened at= {\truthFail{at}{this parenthesis was not opened}}
-\def truthNoHeading at= {\truthFail{at}{before = stands one name, the heading of the column}}
-\def truthTooMany names= {\error{\textbackslash{}truthtable: \the\names{} names have \the{2 ^ names} rows, and a table has 6 names at most}}
-\def truthNoNames {\error{\textbackslash{}truthtable: there is no name in the formula, and so there are no cases}}
-\def truthNoSwitch digits {\error{\textbackslash{}truthtable: digits: is on or off, not '\digits'}}
+\newcommand{\truthNoSign}[at: value, sign]{\truthFail{at}{'\sign' is no sign of logic; there are not (not \chr{126} ! ¬ \textbackslash{}lnot \textbackslash{}neg), and (and \& \&\& ∧ \textbackslash{}land \textbackslash{}wedge), or (or | || ∨ \textbackslash{}lor \textbackslash{}vee), xor (xor ⊕ \textbackslash{}oplus), implies (implies -> → \textbackslash{}to \textbackslash{}rightarrow => ⇒ \textbackslash{}Rightarrow ⟹ \textbackslash{}implies ⊃ \textbackslash{}supset), iff (iff <-> ↔ \textbackslash{}leftrightarrow <=> ⇔ \textbackslash{}Leftrightarrow ⟺ \textbackslash{}iff ≡ \textbackslash{}equiv), true (true ⊤ \textbackslash{}top), false (false ⊥ \textbackslash{}bot), and parentheses}}
+\newcommand{\truthNoOperand}[at: value, after]{\truthFail{at}{a name or a parenthesis is missing after '\after'}}
+\newcommand{\truthNothing}[at: value]{\truthFail{at}{there is no formula here}}
+\newcommand{\truthNoOperator}[at: value, word, before]{\truthFail{at}{and, or or another sign is missing between '\before' and '\word'}}
+\newcommand{\truthNotShut}[at: value]{\truthFail{at}{this parenthesis is not closed}}
+\newcommand{\truthNotOpened}[at: value]{\truthFail{at}{this parenthesis was not opened}}
+\newcommand{\truthNoHeading}[at: value]{\truthFail{at}{before = stands one name, the heading of the column}}
+\newcommand{\truthTooMany}[names: value]{\error{\textbackslash{}truthtable: \the\names{} names have \the{2 ^ names} rows, and a table has 6 names at most}}
+\newcommand{\truthNoNames}{\error{\textbackslash{}truthtable: there is no name in the formula, and so there are no cases}}
 
 \codesyntax
 
 // Takes its first branch unless the piece is empty. It looks at how the piece is written and runs
 // nothing of it, for a note may cite a work or hold an index entry.
-\def theoremGiven piece yes no {\if {given(\detokenize{\piece})}\yes\else\no\fi}
+\newcommand{\theoremGiven}[piece, yes, no]{\if {given(\detokenize{\piece})}\yes\else\no\fi}
 
 // ---- Kinds of theorem -----------------------------------------------------------
 // For each kind the counter that it is numbered by, empty where it has no number.
@@ -176,16 +178,20 @@
 \global\set theoremword {}
 \global\set theoremnumber {}
 
-// What each style: changes, over \theoremstyle and \theoremheadstyle. A theorem in a remark has the
+// The style of the kinds that are made next.
+\set theoremStyleNow {plain}
+\newcommand{\theoremstyle}[style]{
+  \if {style not in \seq{plain definition remark}}\theoremNoStyle{\style}\fi
+  \keep\set theoremStyleNow {\style}}
+
+// What each of them changes, over \theorembodystyle and \theoremheadstyle. A theorem in a remark has the
 // head it would have outside it: \theoremOuterHead keeps that style as it was before the remark.
 \set theoremInRemark {0}
-\def theoremSetplain {}
-\def theoremSetdefinition {\upshape}
-\def theoremSetremark {\upshape\let\theoremOuterHead\theoremheadstyle\addto theoremheadstyle {\mdseries\itshape}\set theoremInRemark {1}}
+\newcommand{\theoremSetplain}{}
+\newcommand{\theoremSetdefinition}{\upshape}
+\newcommand{\theoremSetremark}{\upshape\let\theoremOuterHead\theoremheadstyle\addto\theoremheadstyle{\mdseries\itshape}\set theoremInRemark {1}}
 
-\def newtheorem * [style:plain] [shares:] [within:] kind heading {
-  \if {startswith(\detokenize{\heading}, "[")}\theoremInBrackets{shares}{\heading}\fi
-  \if {style not in \seq{plain definition remark}}\theoremNoStyle{\style}\fi
+\newcommand{\newtheorem}[*, kind, shares=, heading, within=]{
   \if {star}
     \if {given(shares) or given(within)}\theoremNoNumbers\fi
     \global\mapset theoremCounters {\kind} {}
@@ -196,17 +202,13 @@
   \fi
   \if {theoremReady[kind] = "1"}
     \global\mapset theoremReady {\kind} {0}
-    \theoremMake{renewenvironment}{\kind}{\style}{\heading}
+    \theoremMake{renewenvironment}{\kind}{theoremStyleNow}{\heading}
   \else
-    \theoremMake{newenvironment}{\kind}{\style}{\heading}
-  \fi
-  \theoremAfter}
-
-// LaTeX has the counter that a theorem is numbered within in brackets after it, where they would be printed.
-\def theoremAfter [brackets:] {\if {given(brackets)}\theoremInBrackets{within}{[\brackets]}\fi}
+    \theoremMake{newenvironment}{\kind}{theoremStyleNow}{\heading}
+  \fi}
 
 // The counter of a kind: its own, or that of the kind it shares numbers with.
-\def theoremNumber kind shares within {
+\newcommand{\theoremNumber}[kind, shares, within]{
   \if {given(shares)}
     \set counter = {theoremCounters[shares]}
     \if {counter = none}
@@ -222,13 +224,13 @@
     \global\mapset theoremCounters {\kind} {\kind}
   \fi}
 
-// The \par before the styles keeps them from the paragraph above. endinpar:on leaves the last paragraph open for
+// The \par before the styles keeps them from the paragraph above. endinpar leaves the last paragraph open for
 // \theoremclose. \endparenv ends the block as that of a list: text straight after it goes on flush.
-\def theoremMake command kind style heading {
-  \usename{\command} \kind endinpar:on [note:] {
+\newcommand{\theoremMake}[command, kind, style: value, heading]{
+  \UseName{\command}[endinpar]{\kind}[note=]{
     \par
     \if {theoremInRemark}\let\theoremheadstyle\theoremOuterHead\set theoremInRemark {0}\fi
-    \inplace\theoremstyle
+    \inplace\theorembodystyle
     \inplace{\cat{theoremSet}{\style}}
     \if {kind != "theorem"}\inplace{\cat{\kind}{style}}\fi
     \addvspace\theoremabove
@@ -247,11 +249,11 @@
     \global\set currentlabelname {\note}
     \global\set theoremnote {\the\currentlabelname}
     \stepcounter{theoremserial}
-    \global\set theoremlabel {\cat{theoremstart}{\arabic{\value{theoremserial}}}}
+    \global\set theoremlabel {\cat{theoremstart}{\arabic{theoremserial}}}
     \inplace\theoremopen{\heading}{\theoremnumber}{\note}
     \addpenalty{10000}
     \noindent\label{\theoremlabel}\ignorespaces
-  } {
+  }{
     \theoremclose
     \par
     \restorelabel
@@ -260,10 +262,10 @@
   }}
 
 // ---- Proofs ---------------------------------------------------------------------
-// endinpar:on runs the end-code while the proof's last paragraph is still open, so the square joins its last line; the
+// endinpar runs the end-code while the proof's last paragraph is still open, so the square joins its last line; the
 // end-code then breaks the paragraph itself. A proof in a proof leaves the outer one its square.
 \global\set theoremProofEnded {0}
-\newenvironment proof endinpar:on [note:] {
+\newenvironment[endinpar]{proof}[note=]{
   \par
   \inplace\proofstyle
   \addvspace\proofabove
@@ -272,7 +274,7 @@
   \inplace\proofopen{\note}
   \addpenalty{10000}
   \noindent\ignorespaces
-} {
+}{
   \proofclose
   \par
   \global\set theoremProofEnded {\theoremOuterEnded}
@@ -281,18 +283,20 @@
 }
 
 // The square is drawn rather than set from a glyph, so it needs no particular character in the typeface of the text.
-\def qedsymbol {
-  \picture width:0.65em height:0.65em {
-    \nofill\stroke{\thecolor}\linewidth{0.05em}\rect{0.05em 0.05em 0.55em 0.55em}}}
+\newcommand{\qedsymbol}{
+  \picture[width=0.65em, height=0.65em]{
+    \nofill\stroke{\thecolor}\linethickness{0.05em}\rect{0.05em 0.05em 0.55em 0.55em}}}
 
 // It is an em or more from the text, and where the last line has no room for it, at the right of a line below. The empty
 // box after the place where that line begins keeps the glue there.
-\def qed {\global\set theoremProofEnded {1}\penalty{9999}\hbox{}\penalty{10000}\hfill\hskip 1em\hbox{\qedsymbol}}
-\def qedhere {\global\set theoremProofEnded {1}\ifmath{\displaysign{\qedsymbol}}{\qed}}
+\newcommand{\qed}{\global\set theoremProofEnded {1}\penalty{9999}\hbox{}\penalty{10000}\hfill\hspace{1em}\hbox{\qedsymbol}}
+\newcommand{\qedhere}{\global\set theoremProofEnded {1}\ifmath{\displaysign{\qedsymbol}}{\qed}}
 
 // ---- Those that are ready -------------------------------------------------------
-\def theoremPrepare style shares kind heading {
-  \newtheorem style:{\style} shares:{\shares} {\kind}{\heading}
+// Makes one in a style of its own. Those of the document after it have the style that they had.
+\newcommand{\theoremPrepare}[style, shares, kind, heading]{
+  \set theoremStyleNow {\style}
+  \newtheorem{\kind}[shares={\shares}]{\heading}
   \global\mapset theoremReady {\kind} {1}}
 \theoremPrepare{plain}{}{theorem}{\theoremname}
 \theoremPrepare{plain}{theorem}{lemma}{\lemmaname}
@@ -336,7 +340,7 @@
 \set truthStops {( ) , = < > - & | \chr{126} ! ¬ ∧ ∨ ⊕ → ⇒ ⟹ ⊃ ↔ ⇔ ⟺ ≡ ⊤ ⊥ + * / . ; : ? % # @ " [ ] ^ \chr{36} \chr{92} \chr{123} \chr{125} \chr{32} \chr{10} \chr{13} \chr{9}}
 
 // How a name is set: one letter as in a formula, with what comes after an underscore below it, and a word upright.
-\def truthName name {
+\newcommand{\truthName}[name]{
   \set letters = {characters(name)}
   \set rest {\slice{\name}{2}{\the{size(letters)}}}
   \if {size(letters) = 1}\name
@@ -346,14 +350,14 @@
 \set truthDigits {\seq{0 1 2 3 4 5 6 7 8 9}}
 
 // p1 is the same name as p_1.
-\def truthPlain name {
+\newcommand{\truthPlain}[name]{
   \set rest {\slice{\name}{2}{\the{size(characters(name)) - 1}}}
   \set others {\filter\x{\characters{\rest}}{x not in truthDigits}}
   \if {given(rest) and size(others) = 0}\slice{\name}{1}{1}_\rest\else\name\fi}
 
 // The value of a formula, a sequence of names and operators with each operator after what it joins, where `case` has the
 // value of each name.
-\def truthValue postfix= case= {
+\newcommand{\truthValue}[postfix: value, case: value]{
   \set stack {\seq{}}
   \for\word{\postfix}{
     \if {word.kind = "name"}
@@ -376,16 +380,16 @@
   \the{last(stack)}}
 
 // Whether an operator that waits comes before one that is read: it binds closer, or as close and stands to the left.
-\def truthGoesFirst waiting read {
+\newcommand{\truthGoesFirst}[waiting, read]{
   \the{waiting != "(" and (truthBinds[waiting] > truthBinds[read] or waiting = read and read not in \seq{implies not})}}
 
 // The place after a name that begins at `from`.
-\def truthPast from= {
+\newcommand{\truthPast}[from: value]{
   \while {from <= n and cs[from] not in truthStops} {\set from = {from + 1}}
   \the{from}}
 
 // The sign that stands at a place, or nothing.
-\def truthSignAt at= {
+\newcommand{\truthSignAt}[at: value]{
   \set answer = {none}
   \for\sign{\truthSigns}{
     \if {answer = none and slice(source, at, size(characters(sign))) = sign}\set answer = {sign}\fi}
@@ -394,7 +398,7 @@
 // The words of a formula, a sequence of maps: the `kind`, which is name, operator, constant or the sign itself of
 // ( ) , and =, the `text`, how it was `written`, the command that `sets` implies or iff, and the place it stands `at`. It ends
 // with a comma. A sign is looked for before the marks, so the = of => is not taken for one.
-\def truthRead {
+\newcommand{\truthRead}{
   \set found {\seq{}}
   \set i = {1}
   \while {i <= n} {
@@ -431,9 +435,8 @@
     \fi}
   \the{append(found, \map{kind , text , written , sets , at {\the{n + 1}}})}}
 
-\def truthtable [digits:off] <formula> {{
-  \if {digits != "on" and digits != "off"}\truthNoSwitch{\digits}\fi
-  \def truthFail at= words {\errorat{\formula}{\the{at}}{\textbackslash{}truthtable:\space\words}}
+\newcommand{\truthtable}[digits=false, formula: verbatim]{{
+  \newcommand{\truthFail}[at: value, words]{\errorat{\formula}{\the{at}}{\textbackslash{}truthtable:\space\words}}
   \set source {\formula}
   \set cs = {characters(source)}
   \set n = {size(cs)}
@@ -504,8 +507,8 @@
   \set k = {size(names)}
   \if {k = 0}\truthNoNames\fi
   \if {k > 6}\truthTooMany{k}\fi
-  \set yes {\if {digits = "on"}1\else\truthtabletrue\fi}
-  \set no {\if {digits = "on"}0\else\truthtablefalse\fi}
+  \set yes {\if {digits}1\else\truthtabletrue\fi}
+  \set no {\if {digits}0\else\truthtablefalse\fi}
   \set cells {\transform\x{\names}{truthHead(x)}}
   \set cells = {concat(cells, headings)}
   \set rows = {cat(truthRow(cells), truthWord("midrule"))}
@@ -514,7 +517,7 @@
     \set cells {\seq{}}
     \for\j{\range{1}{k}}{
       \set bit = {floor(r / 2 ^ (k - j)) % 2}
-      \if {digits = "off"}\set bit = {1 - bit}\fi
+      \if {not digits}\set bit = {1 - bit}\fi
       \mapset case {\the{names[j]}} {\bit}
       \set cells = {append(cells, {\if {bit = 1}\yes\else\no\fi})}}
     \for\postfix{\formulas}{\set cells = {append(cells, {\if {truthValue(postfix, case) = 1}\yes\else\no\fi})}}
@@ -525,19 +528,19 @@
 }}
 
 // The table as it is written, with more space between the names and the formulas.
-\def truthSource gap {
+\newcommand{\truthSource}[gap]{
   \truthCommand{begin}{tabular}
   \chr{123}\repeat{c}{k}@\chr{123}\truthWord{hskip}\gap\chr{125}\repeat{c}{size(formulas)}\chr{125}
   \truthWord{toprule}\rows\truthWord{bottomrule}
   \truthCommand{end}{tabular}}
 
 // The head of a column: a name as it is in the formulas, but for one of several letters, which needs no formula.
-\def truthHead name {
+\newcommand{\truthHead}[name]{
   \set given {\truthName{\name}}
   \if {startswith(given, truthSlash)}\name\else\truthFormula{\given}\fi}
 
 // Pieces of what is written: a formula, a command, one with an argument, and a row.
-\def truthFormula source {\chr{36}\source\chr{36}}
-\def truthWord name {\chr{92}\name\chr{32}}
-\def truthRow cells {\join{\cells}{ & }\chr{92}\chr{92}}
-\def truthCommand name what {\chr{92}\name\chr{123}\what\chr{125}}
+\newcommand{\truthFormula}[source]{\chr{36}\source\chr{36}}
+\newcommand{\truthWord}[name]{\chr{92}\name\chr{32}}
+\newcommand{\truthRow}[cells]{\join{\cells}{ & }\chr{92}\chr{92}}
+\newcommand{\truthCommand}[name, what]{\chr{92}\name\chr{123}\what\chr{125}}

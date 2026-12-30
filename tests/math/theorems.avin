@@ -9,7 +9,7 @@ import texish.testing.{
 
 private theorems(body: string, format: string = "document") -> Run =
   once(
-    s"\\set raggedbottom {1}\n\\use{$format}\n\\use{math}\n$body\n",
+    s"\\raggedbottom\n\\usepackage{$format}\n\\usepackage{math}\n$body\n",
     fonts = ChosenFonts(),
   )
 
@@ -29,15 +29,15 @@ private boxedLines(run: Run) -> Vector[string] = run.sheets
 
 @test("a theorem numbered with or within a counter that does not exist is an error")
 unknownCounters()
-  for (options, message) in [
+  for (arguments, message) in [
     (
-      "shares:nosuch",
-      "shares: there is no theorem or counter 'nosuch'; there are theorem, lemma, corollary, definition, remark",
+      "{d}[nosuch]{Def}",
+      "there is no theorem or counter 'nosuch'; there are theorem, lemma, corollary, definition, remark",
     ),
-    ("within:nosuch", "within: there is no counter 'nosuch'"),
+    ("{d}{Def}[nosuch]", "there is no counter 'nosuch'"),
   ]
     assertEq(
-      stopped(s"\\use{document}\\use{math}\\newtheorem $options {d}{Def}"),
+      stopped(s"\\usepackage{document}\\usepackage{math}\\newtheorem$arguments"),
       raw"\newtheorem: " + message,
     )
 
@@ -45,27 +45,27 @@ unknownCounters()
 badKinds()
   for (source, message) in [
     (
-      raw"\newtheorem style:bold {d}{Def}",
-      raw"\newtheorem: there is no style 'bold' of theorems; there are plain, definition, remark",
+      raw"\theoremstyle{bold}",
+      raw"\theoremstyle: there is no style 'bold' of theorems; there are plain, definition, remark",
     ),
     (
-      raw"\newtheorem{d}{Def}[section]",
-      raw"\newtheorem: [section] is written as an option, before the braces: \newtheorem within:section {…}{…}",
+      raw"\newtheorem{d}[lemma]{Def}[section]",
+      raw"\newtheorem: with [lemma] it has the numbers of 'lemma', so [section] is said where that is made",
     ),
     (
-      raw"\newtheorem{d}[theorem]{Def}",
-      raw"\newtheorem: [theorem] is written as an option, before the braces: \newtheorem shares:theorem {…}{…}",
+      raw"\newtheorem[shares=lemma, within=section]{d}{Def}",
+      raw"\newtheorem: with [lemma] it has the numbers of 'lemma', so [section] is said where that is made",
     ),
     (
-      raw"\newtheorem shares:lemma within:section {d}{Def}",
-      raw"\newtheorem: shares:lemma has the numbers of 'lemma', so within:section is said where that is made",
+      raw"\newtheorem*{d}[lemma]{Def}",
+      raw"\newtheorem*: a theorem without a number takes no counter in brackets",
     ),
     (
-      raw"\newtheorem* shares:lemma {d}{Def}",
-      raw"\newtheorem*: a theorem without a number takes no shares: and no within:",
+      raw"\newtheorem*{d}{Def}[section]",
+      raw"\newtheorem*: a theorem without a number takes no counter in brackets",
     ),
   ]
-    assertEq(stopped(raw"\use{document}\use{math}" + source), message, source)
+    assertEq(stopped(raw"\usepackage{document}\usepackage{math}" + source), message, source)
 
 @test("the kinds that mathematicians expect are ready, count together, and may be made anew")
 readyKinds()
@@ -105,7 +105,7 @@ signOnLastLine()
     ("Words.\n$$ \\hbox{LAST} $$", "LAST"),
     ("Words.\n$$ \\hbox{LAST} $$\n", "LAST"),
   ]
-    val run = theorems(s"\\def qedsymbol {Q}\\begin{proof}\n$body\n\\end{proof}")
+    val run = theorems(s"\\renewcommand{\\qedsymbol}{Q}\\begin{proof}\n$body\n\\end{proof}")
     assertNear(depthOf(run, "Q"), depthOf(run, last))
 
 @test(
@@ -114,7 +114,7 @@ signOnLastLine()
 labelInExercise()
   val run = theorems(
     raw"""
-      \newtheorem within:chapter {exercise}{Exercise}
+      \newtheorem{exercise}{Exercise}[chapter]
       \mainmatter
       \chapter{One}
       \chapter{Two}
@@ -135,8 +135,8 @@ labelInExercise()
 sharedNumbers()
   val run = theorems(
     raw"""
-      \newtheorem within:chapter {theorem}{Theorem}
-      \newtheorem shares:theorem {lemma}{Lemma}
+      \newtheorem{theorem}{Theorem}[chapter]
+      \newtheorem{lemma}[theorem]{Lemma}
       \mainmatter
       \chapter{One}
       \begin{theorem}\label{thm:x}
@@ -166,8 +166,10 @@ labelAfterTheorem()
 theoremStyles()
   val run = theorems(raw"""
     \newtheorem{theorem}{Theorem}
-    \newtheorem style:definition {definition}{Definition}
-    \newtheorem style:remark {remark}{Remark}
+    \theoremstyle{definition}
+    \newtheorem{definition}{Definition}
+    \theoremstyle{remark}
+    \newtheorem{remark}{Remark}
     \begin{theorem}
     Pbody
     \end{theorem}
@@ -187,7 +189,7 @@ theoremStyles()
 numbersInSection()
   val run = theorems(
     raw"""
-      \newtheorem within:section {exercise}{Exercise}
+      \newtheorem{exercise}{Exercise}[section]
       \mainmatter
       \chapter{A}
       \section{A1}
@@ -256,13 +258,11 @@ proofWithNote()
   assertLacks(text, "Proof")
   assertEq(boxedLines(run).length, 1)
 
-@test(
-  "an environment with endinpar:on ends in its last paragraph, before that is broken into lines"
-)
+@test("an environment with endinpar ends in its last paragraph, before that is broken into lines")
 endInParagraph()
   val run = theorems(raw"""
-    \newenvironment inpar endinpar:on {\noindent A} {Zin}
-    \newenvironment outpar {\noindent B} {Zout}
+    \newenvironment[endinpar]{inpar}{\noindent A}{Zin}
+    \newenvironment{outpar}{\noindent B}{Zout}
     \begin{inpar}
     Lastin
     \end{inpar}
@@ -276,7 +276,8 @@ endInParagraph()
 theoremRecord()
   val run = theorems(
     raw"""
-      \newtheorem style:definition within:section {exercise}{Exercise}
+      \theoremstyle{definition}
+      \newtheorem{exercise}{Exercise}[section]
       \mainmatter
       \chapter{A}
       \section{A1}
@@ -302,7 +303,7 @@ signUnderNumber()
     ("So\n\\begin{itemize}\\item One\n\\begin{equation}a=b\\end{equation}\n\\end{itemize}", "(1)"),
     ("So\n$$a=b\\eqno\\hbox{(8)}\\qedhere$$", "(8)"),
   ]
-    val run = theorems(s"\\def qedsymbol {Q}\\begin{proof}\n$body\n\\end{proof}\nAfter")
+    val run = theorems(s"\\renewcommand{\\qedsymbol}{Q}\\begin{proof}\n$body\n\\end{proof}\nAfter")
     assertNear(depthOf(run, "Q") - depthOf(run, number), 12.0, 0.01)
     assertEq(run.drawn.flatMap(_.texts).count(_.0 == "Q"), 1, body)
     assertEq(run.warnings, [], body)
@@ -314,14 +315,14 @@ qedhereInRows()
     "\\begin{equation*}\\hbox{Z}\\qedhere\\end{equation*}",
     "$$\\hbox{Z}\\qedhere$$",
   ]
-    val run = theorems(s"\\def qedsymbol {Q}\\begin{proof}\nSo\n$body\n\\end{proof}")
+    val run = theorems(s"\\renewcommand{\\qedsymbol}{Q}\\begin{proof}\nSo\n$body\n\\end{proof}")
     assertNear(depthOf(run, "Q"), depthOf(run, "Z"), 0.01)
     assertLacks(run.sheetWords.flatten.mkString(" "), "(2)")
 
 @test("\\displaysign outside of a display, and beside a number at the left, is refused")
 displaysignRefused()
   assertHas(
-    stopped("\\use{math}$x\\displaysign{Q}$ "),
+    stopped("\\usepackage{math}$x\\displaysign{Q}$ "),
     raw"\displaysign is only allowed in display math",
   )
-  assertHas(stopped("\\use{math}$$x\\leqno(1)\\displaysign{Q}$$ "), "at its other side")
+  assertHas(stopped("\\usepackage{math}$$x\\leqno(1)\\displaysign{Q}$$ "), "at its other side")

@@ -5,7 +5,7 @@ module math
 import texish.testing.{assertHas, ChosenFonts, closed, drawnText, once, stopped}
 
 private table(source: string) -> string =
-  val run = once("\\use{document}\\use{math}" + source, fonts = ChosenFonts())
+  val run = once("\\usepackage{document}\\usepackage{math}" + source, fonts = ChosenFonts())
   closed(run.sheets.map(drawnText).mkString(""))
 
 // The rows of the table of `formula`, without its head: of the cells only the letters T and F.
@@ -20,7 +20,7 @@ cases()
 
 @test("in digits the rows count up from 0")
 digits()
-  assertHas(table(raw"\noindent\truthtable digits:on {p and q}"), "000010100111")
+  assertHas(table(raw"\noindent\truthtable[digits]{p and q}"), "000010100111")
 
 @test("a sign is one thing in words, on a keyboard and as in formulas")
 signs()
@@ -145,7 +145,7 @@ commandsOnly()
 @test("half a sign is none")
 halfSigns()
   for (formula, sign) in [("p > q", ">"), ("p <= q", "<"), ("p - q", "-"), (raw"p \Longrightarrow q", raw"\Longrightarrow")]
-    assertEq(stopped(s"\\use{document}\\use{math}\\truthtable{$formula}"), raw"\truthtable: " + noSign(sign), formula)
+    assertEq(stopped(s"\\usepackage{document}\\usepackage{math}\\truthtable{$formula}"), raw"\truthtable: " + noSign(sign), formula)
 
 @test("what is wrong with a formula is said")
 badFormulas()
@@ -167,11 +167,11 @@ badFormulas()
     ("true", "there is no name in the formula, and so there are no cases"),
   ]
     assertEq(
-      stopped(s"\\use{document}\\use{math}\\truthtable{$formula}"),
+      stopped(s"\\usepackage{document}\\usepackage{math}\\truthtable{$formula}"),
       raw"\truthtable: " + message,
       formula,
     )
   assertEq(
-    stopped(raw"\use{document}\use{math}\truthtable digits:yes {p}"),
-    raw"\truthtable: digits: is on or off, not 'yes'",
+    stopped(raw"\usepackage{document}\usepackage{math}\truthtable[digits=yes]{p}"),
+    "'yes' is not set; a text in an expression stands in quotes, \"yes\"",
   )

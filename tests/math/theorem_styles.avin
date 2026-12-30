@@ -8,9 +8,11 @@ import texish.testing.{
 
 private val theoremKinds = raw"""
   \newtheorem{theorem}{Theorem}
-  \newtheorem shares:theorem {lemma}{Lemma}
-  \newtheorem style:definition {rule}{Rule}
-  \newtheorem style:remark {remark}{Remark}
+  \newtheorem{lemma}[theorem]{Lemma}
+  \theoremstyle{definition}
+  \newtheorem{rule}{Rule}
+  \theoremstyle{remark}
+  \newtheorem{remark}{Remark}
   """
 
 private val theoremSamples = raw"""
@@ -39,7 +41,7 @@ private val bodyWords = ["Tbody", "Lbody", "Dbody", "Rbody", "Pbody"]
 
 private styledTheorems(settings: string, body: string = theoremSamples) -> Run =
   once(
-    s"\\set raggedbottom {1}\n\\use{document}\n\\use{math}\n$theoremKinds\n$settings\n$body\n",
+    s"\\raggedbottom\n\\usepackage{document}\n\\usepackage{math}\n$theoremKinds\n$settings\n$body\n",
     fonts = ChosenFonts(),
   )
 
@@ -61,26 +63,24 @@ textAndHead()
   val plain = styledTheorems("")
   assertEq(stylesOf(plain, headWords), ["bold", "bold", "bold", "italic", "italic"])
   assertEq(stylesOf(plain, bodyWords), ["italic", "italic", "", "", ""])
-  val text = styledTheorems(raw"\def theoremstyle {\slshape}")
+  val text = styledTheorems(raw"\renewcommand{\theorembodystyle}{\slshape}")
   assertEq(stylesOf(text, headWords), stylesOf(plain, headWords))
   assertEq(stylesOf(text, bodyWords), ["slanted", "slanted", "", "", ""])
-  val head = styledTheorems(raw"\def theoremheadstyle {\upshape\scshape}")
+  val head = styledTheorems(raw"\renewcommand{\theoremheadstyle}{\upshape\scshape}")
   assertEq(stylesOf(head, headWords).take(3), ["smallcaps", "smallcaps", "smallcaps"])
   assertEq(stylesOf(head, bodyWords), stylesOf(plain, bodyWords))
   assertEq(styleOf(head, "Proof"), "italic")
 
 @test("what is added to the head of every theorem, a remark has too")
 headAddedTo()
-  val run = styledTheorems(raw"\addto theoremheadstyle {\fontsize{14}}")
+  val run = styledTheorems(raw"\addto\theoremheadstyle{\fontsize{14}}")
   assertEq(headWords.map(runWith(run, _).font.size), [14.0, 14.0, 14.0, 14.0, 10.0])
   assertEq(stylesOf(run, headWords), stylesOf(styledTheorems(""), headWords))
 
 @test("an environment made with \\newtheorem has a style of its own, which may change any setting")
 ownStyle()
   val plain = styledTheorems("")
-  val run = styledTheorems(
-    raw"\def lemmastyle {\set theoremabove {23pt}\def theoremheadstyle {\upshape\fontsize{8}}}"
-  )
+  val run = styledTheorems(raw"\newcommand{\lemmastyle}{\set theoremabove {23pt}\renewcommand{\theoremheadstyle}{\upshape\fontsize{8}}}")
   assertEq(runWith(run, "Lemma").font.size, 8.0)
   assertEq(runWith(run, "Lbody").font.size, 10.0)
   assertEq(runWith(run, "Theorem").font.size, 10.0)
@@ -88,20 +88,18 @@ ownStyle()
   assertNear(moved(0), usual(0), 0.01)
   for k in 1..4 do assertNear(moved(k) - usual(k), 15.0, 0.01)
 
-@test(
-  "the own style of an environment is over what style: says, and may be defined before it is made"
-)
+@test("the own style of an environment is over what \\theoremstyle chose, and may be defined before it is made")
 ownStyleOver()
   val run = once(
-    "\\use{document}\\use{math}\\def rulestyle {\\slshape}\\def remarkstyle {\\def theoremheadstyle {\\upshape}}\n"
+    "\\usepackage{document}\\usepackage{math}\\newcommand{\\rulestyle}{\\slshape}\\newcommand{\\remarkstyle}{\\renewcommand{\\theoremheadstyle}{\\upshape}}\n"
       + s"$theoremKinds$theoremSamples",
     fonts = ChosenFonts(),
   )
   assertEq(stylesOf(run, ["Rule", "Dbody", "Remark", "Rbody"]), ["bold", "slanted", "", ""])
 
-@test("the style of an environment called theorem is that of every theorem, and is run once")
+@test("the style of the text of every theorem is run once, in an environment called theorem too")
 styleOfTheorem()
-  val run = styledTheorems(raw"\addto theoremstyle {\fontsize{0.5em}}")
+  val run = styledTheorems(raw"\addto\theorembodystyle{\fontsize{0.5em}}")
   assertEq(
     ["Tbody", "Lbody", "Dbody", "Pbody"].map(runWith(run, _).font.size),
     [5.0, 5.0, 5.0, 10.0],
@@ -126,7 +124,7 @@ styleBelowParagraph()
     val run = styledTheorems(settings, lines + theorem)
     drawnAt(run, "Zend").1 - drawnAt(run, "Before").1
   assert(height("") > 10.0)
-  assertNear(height(raw"\addto theoremstyle {\set baselineskip {30}}"), height(""), 0.01)
+  assertNear(height(raw"\addto\theorembodystyle{\set baselineskip {30}}"), height(""), 0.01)
 
 @test("the space around a proof is that around a theorem until it is set itself")
 proofSpace()
@@ -151,13 +149,13 @@ proofSpace()
 @test("a layout arranges the name, the number and the note, and may give them a line")
 theoremLayout()
   val run =
-    styledTheorems(raw"\def theoremopen name num note {\leftline{\num/\name/\if {given(note)}\note\else none\fi}}")
+    styledTheorems(raw"\renewcommand{\theoremopen}[name, num, note]{\leftline{\num/\name/\if {given(note)}\note\else none\fi}}")
   val lines = run.sheets.flatMap(linesWithin).map(line -> closed(texts(line).mkString("")))
   for line in ["1/Theorem/Noted", "Tbody.", "2/Lemma/none", "Lbody."]
     assert(lines contains line, line)
   assertEq(drawnAt(run, "Tbody").0, drawnAt(run, "Before").0)
   assertHas(
-    sheetTexts(settled(s"\\use{document}\\use{math}$theoremKinds\\def theoremopen name num note {\\leftline{X}}$theoremSamples")).mkString(""),
+    sheetTexts(settled(s"\\usepackage{document}\\usepackage{math}$theoremKinds\\renewcommand{\\theoremopen}[name, num, note]{\\leftline{X}}$theoremSamples")).mkString(""),
     "AfterTheorem1.",
   )
 
@@ -165,8 +163,8 @@ theoremLayout()
 headWithText()
   for skip in (100..180).by(4)
     val run = styledTheorems(
-      raw"\set vsize {200}\def theoremopen name num note {\leftline{\name}\vskip 3pt}",
-      s"Top.\n\n\\vskip ${skip}pt\n\\begin{theorem}\nTbody.\n\\end{theorem}\n",
+      raw"\set vsize {200}\renewcommand{\theoremopen}[name, num, note]{\leftline{\name}\vspace{3pt}}",
+      s"Top.\n\n\\vspace{${skip}pt}\n\\begin{theorem}\nTbody.\n\\end{theorem}\n",
     )
     assert(
       run.sheetWords.exists(words -> words.contains("Theorem") and words.contains("Tbody.")),
@@ -175,10 +173,10 @@ headWithText()
 
 @test("what closes a theorem is in its last line, and may begin one of its own")
 theoremClosed()
-  val marked = styledTheorems(raw"\def theoremclose {\hfill END}")
+  val marked = styledTheorems(raw"\renewcommand{\theoremclose}{\hfill END}")
   assertEq(drawnAt(marked, "END").1, drawnAt(marked, "Tbody").1)
   assert(drawnAt(marked, "END").0 > drawnAt(marked, "Tbody").0 + 100.0)
-  val below = styledTheorems(raw"\def theoremclose {\par\leftline{END}}")
+  val below = styledTheorems(raw"\renewcommand{\theoremclose}{\par\leftline{END}}")
   assert(drawnAt(below, "END").1 > drawnAt(below, "Tbody").1)
 
 @test("the head of a theorem is parted from the text wherever that begins")
@@ -194,25 +192,43 @@ headParted()
 @test("a proof has a style, a head and an end of its own")
 proofParts()
   val plain = styledTheorems("")
-  val text = styledTheorems(raw"\def proofstyle {\fontsize{8}}")
+  val text = styledTheorems(raw"\renewcommand{\proofstyle}{\fontsize{8}}")
   assertEq((runWith(text, "Pbody").font.size, runWith(text, "Tbody").font.size), (8.0, 10.0))
-  val head = styledTheorems(raw"\def proofheadstyle {\bfseries}")
+  val head = styledTheorems(raw"\renewcommand{\proofheadstyle}{\bfseries}")
   assertEq(stylesOf(head, headWords), ["bold", "bold", "bold", "italic", "bold"])
   assertEq(stylesOf(head, bodyWords), stylesOf(plain, bodyWords))
   val opened = styledTheorems(
-    raw"\def proofopen note {\noindent[\if {given(note)}\note\else none\fi] }",
+    raw"\renewcommand{\proofopen}[note]{\noindent[\if {given(note)}\note\else none\fi] }",
     "\\begin{proof}\nPbody.\n\\end{proof}\\begin{proof}[Why]\nPbody.\n\\end{proof}",
   )
   assertHas(closed(opened.sheets.flatMap(texts).mkString("")), "[none]Pbody.[Why]Pbody.")
-  val closedBy = styledTheorems(raw"\def proofclose {\hfill QED}")
+  val closedBy = styledTheorems(raw"\renewcommand{\proofclose}{\hfill QED}")
   assertEq(drawnAt(closedBy, "QED").1, drawnAt(closedBy, "Pbody").1)
   assertEq(closedBy.sheets.flatMap(picturesIn).length, 0)
-  val symbol = styledTheorems(raw"\def qedsymbol {SYM}")
+  val symbol = styledTheorems(raw"\renewcommand{\qedsymbol}{SYM}")
   assertEq(drawnAt(symbol, "SYM").1, drawnAt(symbol, "Pbody").1)
 
 @test("a style of theorems that there is not is an error")
 noSuchStyle()
   assertHas(
-    stopped(raw"\use{math}\newtheorem style:remrk {remark}{Remark}"),
-    "there is no style 'remrk' of theorems",
+    stopped(raw"\usepackage{math}\theoremstyle{remrk}"),
+    raw"\theoremstyle: there is no style 'remrk' of theorems",
   )
+
+@test("a style is for the kinds made after it, to the end of the group, and those that are ready keep theirs")
+styleReach()
+  val run = once(
+    raw"""
+      \usepackage{document}\usepackage{math}
+      {\theoremstyle{remark}\global\set inside {\theoremStyleNow}}
+      \newtheorem{first}{First}
+      \theoremstyle{definition}
+      \newtheorem{second}{Second}
+      \begin{first}Abody.\end{first}
+      \begin{second}Bbody.\end{second}
+      \begin{lemma}Cbody.\end{lemma}
+      """,
+    fonts = ChosenFonts(),
+  )
+  assertEq(stylesOf(run, ["Abody", "Bbody", "Cbody"]), ["italic", "", "italic"])
+  assertEq(run.value("inside").toString, "remark")
