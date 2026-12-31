@@ -176,6 +176,8 @@ Twice a number is even.
 The text of a kind is changed in the same way: `\newcommand{\lemmastyle}{\renewcommand{\theorembodystyle}{\bfseries}}` has that of every lemma bold and
 upright, and `\addto\theorembodystyle{\bfseries}` or `\bfseries` alone has it bold over the italic.
 
+A style only says how things look: it is run twice for each theorem, so a `\stepcounter` in it would count by two.
+
 A mark at the end of each theorem: `\renewcommand{\theoremclose}{\hfill$\diamond$}`.
 
 ## Messages
