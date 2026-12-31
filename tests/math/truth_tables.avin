@@ -173,5 +173,5 @@ badFormulas()
     )
   assertEq(
     stopped(raw"\usepackage{document}\usepackage{math}\truthtable[digits=yes]{p}"),
-    "'yes' is not set; a text in an expression stands in quotes, \"yes\"",
+    raw"\truthtable: digits is true or false, not 'yes'; it is written [digits]",
   )
