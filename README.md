@@ -1,6 +1,6 @@
 # math
 
-`math` sets theorems, proofs and truth tables. Formulas need no package. It goes with any document; `center` in the examples is of [`document`](https://github.com/texish/texish/blob/v0.0.5/docs/reference/packages/document.md#alignment).
+`math` sets theorems, proofs and truth tables. Formulas need no package. It goes with any document; `center` in the examples is of [`document`](https://github.com/texish/texish/blob/v0.0.7/docs/reference/packages/document.md#alignment).
 
 ```text
 \usepackage{math}
@@ -145,7 +145,7 @@ The table stands in a line, as a `tabular` does, so `center`, `\centering` and `
 
 ## Settings and styles
 
-[Styling](https://github.com/texish/texish/blob/v0.0.5/docs/styling.md) explains the names.
+[Styling](https://github.com/texish/texish/blob/v0.0.7/docs/styling.md) explains the names.
 
 | Name | What it is | Default |
 |---|---|---|
