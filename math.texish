@@ -72,6 +72,9 @@
 //
 //     \newcommand{\lemmastyle}{\set theoremabove {12pt}\renewcommand{\theoremheadstyle}{\upshape\scshape}}
 //
+// Such a style may change \theorembodystyle as well, for the text of its kind alone: \renewcommand has another in place of the
+// italic, and \addto more over it.
+//
 // (A kind called theorem has none of its own: \theoremstyle is the command that chooses. \theorembodystyle is for all.)
 //
 // For packages that hang off a theorem, as exercises does, each \begin records it globally: theoremkind is the
@@ -91,8 +94,8 @@
 //
 //     not       not    ~  !   ¬   \lnot  \neg
 //     and       and    &  &&  ∧   \land  \wedge
-//     or        or     |  ||  ∨   \lor   \vee
 //     xor       xor           ⊕   \oplus
+//     or        or     |  ||  ∨   \lor   \vee
 //     implies   implies   ->  →  \to  \rightarrow    =>  ⇒  \Rightarrow    ⟹  \implies    ⊃  \supset
 //     iff       iff       <->  ↔  \leftrightarrow    <=>  ⇔  \Leftrightarrow    ⟺  \iff    ≡  \equiv
 //
@@ -185,11 +188,12 @@
   \keep\set theoremStyleNow {\style}}
 
 // What each of them changes, over \theorembodystyle and \theoremheadstyle. A theorem in a remark has the
-// head it would have outside it: \theoremOuterHead keeps that style as it was before the remark.
+// head it would have outside it: \theoremOuterHead keeps that style as it was before the remark. That the text of the two others
+// is upright is a part of \theorembodystyle there, so that a kind whose own style has another in its place has that one alone.
 \set theoremInRemark {0}
 \newcommand{\theoremSetplain}{}
-\newcommand{\theoremSetdefinition}{\upshape}
-\newcommand{\theoremSetremark}{\upshape\let\theoremOuterHead\theoremheadstyle\addto\theoremheadstyle{\mdseries\itshape}\set theoremInRemark {1}}
+\newcommand{\theoremSetdefinition}{}
+\newcommand{\theoremSetremark}{\let\theoremOuterHead\theoremheadstyle\addto\theoremheadstyle{\mdseries\itshape}\set theoremInRemark {1}}
 
 \newcommand{\newtheorem}[*, kind, shares=, heading, within=]{
   \if {star}
@@ -226,13 +230,20 @@
 
 // The \par before the styles keeps them from the paragraph above. endinpar leaves the last paragraph open for
 // \theoremclose. Text straight after a theorem is a new paragraph, with a blank line between or without one.
+//
+// The style of the text is run before that of the kind, which may choose another. So the kind's is run in a group first, where
+// it changes nothing, to learn which. Afterwards \theorembodystyle is again what it was, for a theorem inside this one.
 \newcommand{\theoremMake}[command, kind, style: value, heading]{
   \UseName{\command}[endinpar]{\kind}[note=]{
     \par
     \if {theoremInRemark}\let\theoremheadstyle\theoremOuterHead\set theoremInRemark {0}\fi
-    \inplace\theorembodystyle
+    \let\theoremOuterBody\theorembodystyle
+    \if {style != "plain"}\addto\theorembodystyle{\upshape}\fi
+    {\if {kind != "theorem"}\inplace{\cat{\kind}{style}}\fi\global\let\theoremBodyNow\theorembodystyle}
+    \inplace\theoremBodyNow
     \inplace{\cat{theoremSet}{\style}}
     \if {kind != "theorem"}\inplace{\cat{\kind}{style}}\fi
+    \let\theorembodystyle\theoremOuterBody
     \addvspace\theoremabove
     \set theoremCounter = {theoremCounters[kind]}
     \global\set theoremkind {\kind}

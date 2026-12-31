@@ -119,8 +119,8 @@ A table of all cases, with a column for each name and one for each formula. `nam
 |---|---|---|---|
 | not | `not` | `~`, `!`, `¬`, `\lnot`, `\neg` | ¬ |
 | and | `and` | `&`, `&&`, `∧`, `\land`, `\wedge` | ∧ |
-| or | `or` | `\|`, `\|\|`, `∨`, `\lor`, `\vee` | ∨ |
 | exclusive or | `xor` | `⊕`, `\oplus` | ⊕ |
+| or | `or` | `\|`, `\|\|`, `∨`, `\lor`, `\vee` | ∨ |
 | implies | | `->`, `→`, `\to`, `\rightarrow` | → |
 | | `implies` | `=>`, `⇒`, `\Rightarrow` | ⇒ |
 | | | `⟹`, `\implies` | ⟹ |
@@ -172,6 +172,9 @@ A kind has a style of its own, named after it, which may change all of these:
 Twice a number is even.
 \end{lemma}
 ```
+
+The text of a kind is changed in the same way: `\newcommand{\lemmastyle}{\renewcommand{\theorembodystyle}{\bfseries}}` has that of every lemma bold and
+upright, and `\addto\theorembodystyle{\bfseries}` or `\bfseries` alone has it bold over the italic.
 
 A mark at the end of each theorem: `\renewcommand{\theoremclose}{\hfill$\diamond$}`.
 

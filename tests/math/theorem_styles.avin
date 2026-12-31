@@ -97,6 +97,79 @@ ownStyleOver()
   )
   assertEq(stylesOf(run, ["Rule", "Dbody", "Remark", "Rbody"]), ["bold", "slanted", "", ""])
 
+// The styles of the texts of a theorem, a lemma, a rule and a remark where `settings` are the own styles of kinds.
+private textsWith(settings: string) -> Vector[string] =
+  stylesOf(styledTheorems(settings), bodyWords.take(4))
+
+@test("the own style of an environment may have another style of the text, in place of the italic or over it")
+ownStyleOfText()
+  for (style, look) in [
+    (raw"\renewcommand{\theorembodystyle}{\bfseries}", "bold"),
+    (raw"\renewcommand{\theorembodystyle}{}", ""),
+    (raw"\addto\theorembodystyle{\bfseries}", "bold italic"),
+    (raw"\bfseries", "bold italic"),
+    (raw"\upshape", ""),
+    (raw"\slshape", "slanted"),
+    (raw"\renewcommand{\theorembodystyle}{\bfseries}\slshape", "bold slanted"),
+  ]
+    assertEq(
+      textsWith(raw"\newcommand{\lemmastyle}{" + style + "}"),
+      ["italic", look, "", ""],
+      style,
+    )
+  // a definition and a remark are upright, but where their own style has another in place of all that
+  for (style, look) in [
+    (raw"\renewcommand{\theorembodystyle}{\itshape}", "italic"),
+    (raw"\renewcommand{\theorembodystyle}{\bfseries}", "bold"),
+    (raw"\addto\theorembodystyle{\bfseries}", "bold"),
+    (raw"\bfseries", "bold"),
+  ]
+    assertEq(
+      textsWith(raw"\newcommand{\rulestyle}{" + style + "}"),
+      ["italic", "italic", look, ""],
+      style,
+    )
+    assertEq(
+      textsWith(raw"\newcommand{\remarkstyle}{" + style + "}"),
+      ["italic", "italic", "", look],
+      style,
+    )
+
+@test("the own style of an environment is done once, with other settings beside that of the text")
+ownStyleOnce()
+  val run = styledTheorems(raw"\newcommand{\lemmastyle}{\renewcommand{\theorembodystyle}{\fontsize{0.8em}}\fontsize{0.5em}\addto\theoremheadstyle{\fontsize{2em}}}")
+  assertNear(runWith(run, "Lbody").font.size, 4.0, 0.01)
+  assertNear(runWith(run, "Lemma").font.size, 8.0, 0.01)
+  // what the style of the text sets, the style of the kind may set again
+  val above = raw"\set theoremabove {23pt}"
+  val moved = depths(styledTheorems(raw"\newcommand{\lemmastyle}{" + above + "}"), headWords)
+  for style in [
+    raw"\renewcommand{\theorembodystyle}{\itshape" + above + "}",
+    raw"\renewcommand{\theorembodystyle}{\itshape\set theoremabove {50pt}}" + above,
+  ]
+    assertEq(depths(styledTheorems(raw"\newcommand{\lemmastyle}{" + style + "}"), headWords), moved)
+
+@test("the style of the text may change that of the heads, and a remark has its own over that")
+textChangesHead()
+  val run =
+    styledTheorems(raw"\addto\theorembodystyle{\renewcommand{\theoremheadstyle}{\upshape\scshape}}")
+  assertEq(
+    stylesOf(run, ["Theorem", "Rule", "Remark"]),
+    ["smallcaps", "smallcaps", "italic smallcaps"],
+  )
+
+@test("a theorem inside another has the style of the text that it has elsewhere")
+insideOther()
+  for (kind, style) in [
+    ("lemma", raw"\newcommand{\lemmastyle}{\renewcommand{\theorembodystyle}{\bfseries}}"),
+    ("rule", ""),
+  ]
+    val run = styledTheorems(
+      style,
+      s"\\begin{$kind}\nOuter.\n\\begin{theorem}\nTbody.\n\\end{theorem}\n\\end{$kind}\n",
+    )
+    assertHas(styleOf(run, "Tbody"), "italic")
+
 @test("the style of the text of every theorem is run once, in an environment called theorem too")
 styleOfTheorem()
   val run = styledTheorems(raw"\addto\theorembodystyle{\fontsize{0.5em}}")
