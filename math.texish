@@ -225,7 +225,7 @@
   \fi}
 
 // The \par before the styles keeps them from the paragraph above. endinpar leaves the last paragraph open for
-// \theoremclose. \endparenv ends the block as that of a list: text straight after it goes on flush.
+// \theoremclose. Text straight after a theorem is a new paragraph, with a blank line between or without one.
 \newcommand{\theoremMake}[command, kind, style: value, heading]{
   \UseName{\command}[endinpar]{\kind}[note=]{
     \par
@@ -258,7 +258,6 @@
     \par
     \restorelabel
     \addvspace\theorembelow
-    \endparenv
   }}
 
 // ---- Proofs ---------------------------------------------------------------------
@@ -279,7 +278,6 @@
   \par
   \global\set theoremProofEnded {\theoremOuterEnded}
   \addvspace\proofbelow
-  \endparenv
 }
 
 // The square is drawn rather than set from a glyph, so it needs no particular character in the typeface of the text.

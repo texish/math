@@ -145,7 +145,7 @@ oneMacroForEach()
     for (name, body) in kinds.filter(kind -> package == "book" or kind.0 != "chapter")
       val own = s"\\renewcommand{\\the$name}{<\\Roman{$name}>}"
       val opening = if package == "book" and name != "chapter" then raw"\chapter{Zero}" else ""
-      val source = s"\\usepackage{$package}\n$own$opening$body\n\nsee \\ref{k}.\n\n$lists\n"
+      val source = s"\\usepackage{$package}\n\\setcounter{secnumdepth}{3}\\setcounter{tocdepth}{3}$own$opening$body\n\nsee \\ref{k}.\n\n$lists\n"
       val text = sheetTexts(settled(source)).mkString("")
       // the heading or the caption, the reference, and but for an equation the list
       val wanted = if name == "equation" then 2 else 3
