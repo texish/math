@@ -305,11 +305,7 @@ signUnderNumber()
     assertEq(run.drawn.flatMap(_.texts).count(_.0 == "Q"), 1, body)
     assertEq(run.warnings, [], body)
 
-// TODO: run this when `\besidelast` finds the display above the space that ends a list
-@test(
-  "the sign of a proof whose last list ends in a numbered formula is under the number",
-  ignore: "\\besidelast does not find a display that ends a list, as the list puts its own space below it",
-)
+@test("the sign of a proof whose last list ends in a numbered formula is under the number")
 signUnderNumberInList()
   val run = theorems("\\renewcommand{\\qedsymbol}{Q}\\begin{proof}\nSo\n\\begin{itemize}\\item One\n\\begin{equation}a=b\\end{equation}\n\\end{itemize}\n\\end{proof}\nAfter")
   assertNear(depthOf(run, "Q") - depthOf(run, "(1)"), 12.0, 0.01)
