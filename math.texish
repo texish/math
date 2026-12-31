@@ -231,15 +231,15 @@
 // The \par before the styles keeps them from the paragraph above. endinpar leaves the last paragraph open for
 // \theoremclose. Text straight after a theorem is a new paragraph, with a blank line between or without one.
 //
-// The style of the text is run before that of the kind, which may choose another. So the kind's is run in a group first, where
-// it changes nothing, to learn which. Afterwards \theorembodystyle is again what it was, for a theorem inside this one.
+// The style of the text is run before that of the kind, which may choose another. So \letafter rehearses the kind's first, which
+// does nothing, to learn which, and each is run once. Afterwards \theorembodystyle is again what it was, for a theorem inside this one.
 \newcommand{\theoremMake}[command, kind, style: value, heading]{
   \UseName{\command}[endinpar]{\kind}[note=]{
     \par
     \if {theoremInRemark}\let\theoremheadstyle\theoremOuterHead\set theoremInRemark {0}\fi
     \let\theoremOuterBody\theorembodystyle
     \if {style != "plain"}\addto\theorembodystyle{\upshape}\fi
-    {\if {kind != "theorem"}\inplace{\cat{\kind}{style}}\fi\global\let\theoremBodyNow\theorembodystyle}
+    \letafter{\if {kind != "theorem"}\inplace{\cat{\kind}{style}}\fi}\theoremBodyNow\theorembodystyle
     \inplace\theoremBodyNow
     \inplace{\cat{theoremSet}{\style}}
     \if {kind != "theorem"}\inplace{\cat{\kind}{style}}\fi

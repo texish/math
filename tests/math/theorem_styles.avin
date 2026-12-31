@@ -149,6 +149,19 @@ ownStyleOnce()
   ]
     assertEq(depths(styledTheorems(raw"\newcommand{\lemmastyle}{" + style + "}"), headWords), moved)
 
+@test("what the own style of an environment does, it does once for each theorem")
+ownStyleCounts()
+  for style in [
+    raw"\stepcounter{seen}",
+    raw"\stepcounter{seen}\renewcommand{\theorembodystyle}{\bfseries}",
+    raw"\renewcommand{\theorembodystyle}{\bfseries\stepcounter{seen}}",
+  ]
+    val run = styledTheorems(
+      raw"\newcounter{seen}\newcommand{\lemmastyle}{" + style + "}",
+      raw"\begin{lemma}Lbody.\end{lemma}\begin{lemma}More.\end{lemma}\begin{theorem}Tbody.\end{theorem} seen\arabic{seen}.",
+    )
+    assertHas(run.drawn.flatMap(_.texts).map(_.0).mkString(""), "seen2.")
+
 @test("the style of the text may change that of the heads, and a remark has its own over that")
 textChangesHead()
   val run =
